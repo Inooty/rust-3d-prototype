@@ -1,0 +1,15 @@
+[package]
+name = "rust-3d-prototype"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = "0.20.1"
+
+# Light optimization for your code, full optimization for Bevy.
+# Without this, debug builds of Bevy run slowly.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
