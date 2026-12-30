@@ -1,4 +1,5 @@
 # Rust 3D Prototype
+<img width="1917" height="1080" alt="Screenshot 2026-12-29 at 19 54 57" src="https://github.com/user-attachments/assets/6da8a956-1b4a-416e-85d1-b35c9c3cde73" />
 
 A small 3D prototype made with Rust and [Bevy](https://bevy.org) 0.20. You move a capsule around a flat field with a tree, with gravity and jumping.
 
