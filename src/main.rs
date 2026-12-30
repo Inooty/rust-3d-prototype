@@ -1,15 +1,19 @@
-use bevy::camera_controller::free_camera::{FreeCamera, FreeCameraPlugin};
 use bevy::prelude::*;
 
 #[derive(Component)]
 struct Player;
 
+#[derive(Component)]
+struct Velocity {
+    y: f32,
+}
+
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_plugins(FreeCameraPlugin)
         .insert_resource(ClearColor(Color::srgb(0.5, 0.8, 1.0)))
         .add_systems(Update, moveplayer)
+        .add_systems(Update, gravity)
         .insert_resource(GlobalAmbientLight {
             brightness: 200.0,
             ..default()
@@ -46,8 +50,9 @@ fn setup(
     // Player
     commands.spawn((
         Player,
+        Velocity { y: 0.0 },
         Mesh3d(meshes.add(Capsule3d::new(1.0, 2.0))),
-        Transform::from_xyz(10.0, 2.5, 0.0),
+        Transform::from_xyz(10.0, 7.5, 0.0),
         MeshMaterial3d(materials.add(Color::srgb(5.0, 0.0, 0.0))),
     ));
 
@@ -61,7 +66,7 @@ fn setup(
     // Sun Stuff
     commands.spawn((
         DirectionalLight::default(),
-        Transform::from_xyz(0.0, 10.0, 0.0).looking_at(Vec3::ZERO, Vec3::Y),
+        Transform::from_xyz(15.0, 10.0, 0.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
 }
 
@@ -86,4 +91,25 @@ fn moveplayer(
         dir.x += 1.0;
     }
     player.translation += dir * 5.0 * time.delta_secs();
+}
+
+fn gravity(
+    keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
+    player: Single<(&mut Transform, &mut Velocity), With<Player>>,
+) {
+    let (mut pos, mut vel) = player.into_inner();
+    let dt = time.delta_secs();
+
+    vel.y -= 20.0 * dt;
+    pos.translation.y += vel.y * dt;
+
+    if pos.translation.y < 2.25 {
+        pos.translation.y = 2.25;
+        vel.y = 0.0;
+    }
+
+    if keys.just_pressed(KeyCode::Space) && pos.translation.y <= 2.25 {
+        vel.y += 10.0;
+    }
 }
